@@ -123,7 +123,7 @@ final class MigrationDbApp
 
         if (
             !is_dir($this->pathToMigrationFiles) &&
-            !mkdir($concurrentDirectory = $this->pathToMigrationFiles, "0755", true) &&
+            !mkdir($concurrentDirectory = $this->pathToMigrationFiles, 0755, true) &&
             !is_dir($concurrentDirectory)
         ) {
             $this->printOutput(sprintf('Error creating directory: %s', $concurrentDirectory));
