@@ -130,8 +130,8 @@ final class DbBackupApp extends App
         $this->log('Deleting outdated backup files...');
 
         $utcTz = new DateTimeZone('UTC');
-        $twoDaysAgo = DateUtil::convertStringToDateTimeImmutable(date: '-2 days', timezone: $utcTz);
-        $twoMonthsAgo = DateUtil::convertStringToDateTimeImmutable(date: '-2 months', timezone: $utcTz);
+        $oneDayAgo = DateUtil::convertStringToDateTimeImmutable(date: '-1 day', timezone: $utcTz);
+        $oneMonthAgo = DateUtil::convertStringToDateTimeImmutable(date: '-1 month', timezone: $utcTz);
 
         $files = $this->getBackupFiles();
         foreach ($files as $file) {
@@ -144,12 +144,12 @@ final class DbBackupApp extends App
 
             // Keep it if it is from within the last months days ago and created at 4 am
             // G: 24-hour format of an hour without leading zeros
-            if ($fileDate > $twoMonthsAgo && ((int)$fileDate->format('G')) === 4) {
+            if ($fileDate > $oneMonthAgo && ((int)$fileDate->format('G')) === 4) {
                 continue;
             }
 
             // Keep it if it is from within the last two days ago
-            if ($fileDate > $twoDaysAgo) {
+            if ($fileDate > $oneDayAgo) {
                 continue;
             }
 
