@@ -15,12 +15,18 @@ class SessionDataLayer
 {
     use DataLayerTrait;
 
-    private const string SESSION_TABLE_NAME = 'core_session';
+    public const string SESSION_TABLE_NAME = 'core_session';
 
     public function __construct(
         private readonly MySqlDb $db,
         private readonly Logger $logger,
     ) {
+    }
+
+    public function getSessionForSessionId(string $sessionId): ?Session
+    {
+        $res = $this->filterSessionBy(sessionIds: [$sessionId]);
+        return $res[0] ?? null;
     }
 
     public function filterSessionBy(
@@ -190,5 +196,42 @@ class SessionDataLayer
         }
 
         return $res;
+    }
+
+    public function getActiveSessionCount(DateTimeImmutable $from): int
+    {
+        $res = $this->db->fetchColumn(
+            '
+                SELECT COUNT(*) AS `cnt`
+                FROM ' . self::SESSION_TABLE_NAME . '
+                WHERE `last_visited_at` > :from
+                    AND `forced_expiration_at` IS NULL
+                    AND `valid_until` > NOW();
+            ',
+            [
+                ':from' => $from->format(DateUtil::MYSQL_DATETIME_FORMAT),
+            ]
+        );
+
+        return $res ?: 0;
+    }
+
+    public function getActiveUserCount(DateTimeImmutable $from): int
+    {
+        $res = $this->db->fetchAll(
+            '
+                SELECT `user_id`
+                FROM ' . self::SESSION_TABLE_NAME . '
+                WHERE `last_visited_at` > :from
+                    AND `forced_expiration_at` IS NULL
+                    AND `valid_until` > NOW()
+                GROUP BY `user_id`;
+            ',
+            [
+                ':from' => $from->format(DateUtil::MYSQL_DATETIME_FORMAT),
+            ]
+        );
+
+        return count($res);
     }
 }

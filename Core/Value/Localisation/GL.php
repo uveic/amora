@@ -93,8 +93,10 @@ return [
     'formUserLastVisit' => 'Última visita',
     'formUserActiveSessions' => 'Sesións abertas',
     'formUserExpiredSessions' => 'Sesións caducadas',
+    'formUserActiveUsers' => 'Usuarios activos',
     'formUserSendEmailAgain' => 'Volver a enviar o correo',
     'formUserViewSentEmails' => 'Ver correos enviados a este usuario/a',
+    'formUserViewAnalyticsEvents' => 'Ver páxinas visitadas por este usuario/a',
     'errorUserNotEnabled' => 'O usuario está desactivado.',
 
     'dashboardGoTo' => 'Contido',

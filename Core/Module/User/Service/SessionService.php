@@ -3,6 +3,7 @@
 namespace Amora\Core\Module\User\Service;
 
 use Amora\Core\Entity\Util\QueryOptions;
+use Amora\Core\Module\User\Entity\SessionCount;
 use Amora\Core\Util\DateUtil;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -152,5 +153,29 @@ class SessionService
     public function updateTimezoneForUserId(int $userId, DateTimeZone $newTimezone): bool
     {
         return $this->dataLayer->updateTimezoneForUserId($userId, $newTimezone);
+    }
+
+    public function getActiveSessionCount(): SessionCount
+    {
+        return new SessionCount(
+            sessionActive1Day: $this->dataLayer->getActiveSessionCount(
+                from: DateUtil::convertStringToDateTimeImmutable('-1 day'),
+            ),
+            sessionActive7Days: $this->dataLayer->getActiveSessionCount(
+                from: DateUtil::convertStringToDateTimeImmutable('-7 days'),
+            ),
+            sessionActive30Days: $this->dataLayer->getActiveSessionCount(
+                from: DateUtil::convertStringToDateTimeImmutable('-30 days'),
+            ),
+            userActive1Day: $this->dataLayer->getActiveUserCount(
+                from: DateUtil::convertStringToDateTimeImmutable('-1 day'),
+            ),
+            userActive7Days: $this->dataLayer->getActiveUserCount(
+                from: DateUtil::convertStringToDateTimeImmutable('-7 days'),
+            ),
+            userActive30Days: $this->dataLayer->getActiveUserCount(
+                from: DateUtil::convertStringToDateTimeImmutable('-30 days'),
+            ),
+        );
     }
 }

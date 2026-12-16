@@ -3,6 +3,7 @@
 namespace Amora\Core\Module\Analytics\Service;
 
 use Amora\App\Module\Analytics\Entity\ReportViewCount;
+use Amora\Core\Entity\Util\QueryOptions;
 use Amora\Core\Module\Analytics\Entity\PageView;
 use Amora\Core\Module\Analytics\Model\EventValue;
 use Amora\Core\Module\Analytics\Value\Parameter;
@@ -161,6 +162,16 @@ readonly class AnalyticsService
             total: $total,
             eventType: $report->eventType,
             parameter: $report->parameter,
+        );
+    }
+
+    public function filterEventProcessedDenormalisedBy(
+        array $userIds = [],
+        ?QueryOptions $queryOptions = null,
+    ): array {
+        return $this->analyticsDataLayer->filterEventProcessedDenormalisedBy(
+            userIds: $userIds,
+            queryOptions: $queryOptions,
         );
     }
 }

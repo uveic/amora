@@ -13,8 +13,8 @@ enum EventType: int
     public function deleteAfterProcessing(): bool
     {
         return match ($this) {
-            self::Visitor, self::Bot, self::Crawler => true,
-            default => false,
+            self::Api => false,
+            default => true,
         };
     }
 }

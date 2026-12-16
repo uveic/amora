@@ -212,6 +212,7 @@ readonly class UserService
         ?string $identifier = null,
         array $statusIds = [],
         array $roleIds = [],
+        ?DateTimeImmutable $sessionLastVisitedAtFrom = null,
         bool $groupById = false,
         ?QueryOptions $queryOptions = null,
     ): array {
@@ -222,6 +223,7 @@ readonly class UserService
             identifier: $identifier,
             statusIds: $statusIds,
             roleIds: $roleIds,
+            sessionLastVisitedAtFrom: $sessionLastVisitedAtFrom,
             groupById: $groupById,
             queryOptions: $queryOptions,
         );

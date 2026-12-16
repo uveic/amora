@@ -160,9 +160,17 @@ readonly final class BackofficeHtmlController extends BackofficeHtmlControllerAb
             ? (UserRole::tryFrom($roleId) ? [UserRole::from($roleId)->value] : [AppUserRole::from($roleId)->value])
             : [];
 
+        $sessionLastVisitedAtFrom = match ($request->getGetParam('lv')) {
+            '1day' => DateUtil::convertStringToDateTimeImmutable('-1 day'),
+            '7days' => DateUtil::convertStringToDateTimeImmutable('-7 days'),
+            '30days' => DateUtil::convertStringToDateTimeImmutable('-30 days'),
+            default => null,
+        };
+
         $users = $this->userService->filterUserBy(
             statusIds: $userStatusIds,
             roleIds: $userRoleIds,
+            sessionLastVisitedAtFrom: $sessionLastVisitedAtFrom,
         );
 
         $userIds = [];
@@ -731,6 +739,43 @@ readonly final class BackofficeHtmlController extends BackofficeHtmlControllerAb
         );
     }
 
+    /**
+     * Endpoint: /backoffice/analytics/user/{userId}
+     * Method: GET
+     *
+     * @param float $userId
+     * @param Request $request
+     * @return Response
+     */
+    protected function getAnalyticsForUserPage(float $userId, Request $request): Response
+    {
+        $user = $this->userService->getUserForId($userId);
+        if (!$user) {
+            return Response::createNotFoundResponse($request);
+        }
+
+        $events = $this->analyticsService->filterEventProcessedDenormalisedBy(
+            userIds: [$userId],
+            queryOptions: new QueryOptions(
+                orderBy: [
+                    new QueryOrderBy('created_at', QueryOrderDirection::DESC),
+                    new QueryOrderBy('id', QueryOrderDirection::DESC),
+                ],
+                pagination: new Response\Pagination(itemsPerPage: 500),
+            ),
+        );
+
+        $localisationUtil = Core::getLocalisationUtil($request->siteLanguage);
+        return Response::createHtmlResponse(
+            template: 'core/backoffice/analytics-events-for-user',
+            responseData: new HtmlResponseDataAnalytics(
+                request: $request,
+                pageTitle: $localisationUtil->getValue('navAdminAnalytics') . ': ' . $user->getNameOrEmail(),
+                user: $user,
+                events: $events,
+            ),
+        );
+    }
 
     /**
      * Endpoint: /backoffice/content

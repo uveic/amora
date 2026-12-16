@@ -8,6 +8,7 @@ use Amora\Core\Entity\Util\QueryOptions;
 use Amora\Core\Entity\Util\QueryOrderBy;
 use Amora\Core\Module\Analytics\Entity\PageView;
 use Amora\Core\Module\Analytics\Entity\PageViewCount;
+use Amora\Core\Module\Analytics\Model\EventProcessedDenormalised;
 use Amora\Core\Module\Analytics\Model\EventValue;
 use Amora\Core\Module\Analytics\Value\Parameter;
 use Amora\Core\Module\Analytics\Value\EventType;
@@ -20,12 +21,13 @@ use Amora\Core\Value\AggregateBy;
 use Amora\Core\Value\QueryOrderDirection;
 use DateTimeImmutable;
 
-class AnalyticsDataLayer
+readonly class AnalyticsDataLayer
 {
     use DataLayerTrait;
 
-    private const string EVENT_RAW_TABLE = 'event_raw';
+    public const string EVENT_RAW_TABLE = 'event_raw';
     private const string EVENT_PROCESSED_TABLE = 'event_processed';
+    private const string EVENT_PROCESSED_USER_TABLE = 'event_processed_user';
     public const string EVENT_TYPE_TABLE = 'event_type';
     private const string EVENT_SEARCH_TABLE = 'event_search';
 
@@ -40,7 +42,7 @@ class AnalyticsDataLayer
     private const string BOT_USER_AGENT = 'bot_user_agent';
 
     public function __construct(
-        private readonly MySqlDb $db,
+        public MySqlDb $db,
     ) {
     }
 
@@ -59,6 +61,23 @@ class AnalyticsDataLayer
     public function storeEventProcessed(EventProcessed $event): void
     {
         $this->db->insert(self::EVENT_PROCESSED_TABLE, $event->asArray());
+    }
+
+    public function storeEventProcessedUserId(
+        int $eventRawId,
+        int $userId,
+        int $sessionId,
+        ?string $ip,
+    ): void {
+        $this->db->insert(
+            tableName: self::EVENT_PROCESSED_USER_TABLE,
+            data: [
+                'raw_id' => $eventRawId,
+                'user_id' => $userId,
+                'session_id' => $sessionId,
+                'ip' => $ip,
+            ],
+        );
     }
 
     public function storeSearch(int $rawId, string $searchQuery): void
@@ -107,12 +126,14 @@ class AnalyticsDataLayer
 
         $sqlCount = '*';
         if ($includeVisitorHash) {
-            $innerSql .= ' INNER JOIN ' . Parameter::VisitorHash->getValueTableName() . ' AS ev ON ev.id = ep.' . Parameter::VisitorHash->getColumnName();
+            $innerSql .= ' INNER JOIN ' . Parameter::VisitorHash->getValueTableName() .
+                ' AS ev ON ev.id = ep.' . Parameter::VisitorHash->getColumnName();
             $sqlCount = 'DISTINCT ep.' . Parameter::VisitorHash->getColumnName();
         }
 
         if ($eventId && $parameter) {
-            $innerSql .= ' INNER JOIN ' . $parameter->getValueTableName() . ' AS evp ON evp.id = ep.' . $parameter->getColumnName();
+            $innerSql .= ' INNER JOIN ' . $parameter->getValueTableName() .
+                ' AS evp ON evp.id = ep.' . $parameter->getColumnName();
             $whereSql .= ' AND evp.id = :eventId';
             $params[':eventId'] = $eventId;
         }
@@ -168,7 +189,8 @@ class AnalyticsDataLayer
         }
 
         if ($eventId && $parameterQuery) {
-            $innerSql .= ' INNER JOIN ' . $parameterQuery->getValueTableName() . ' AS evp ON evp.id = ep.' . $parameterQuery->getColumnName();
+            $innerSql .= ' INNER JOIN ' . $parameterQuery->getValueTableName() .
+                ' AS evp ON evp.id = ep.' . $parameterQuery->getColumnName();
             $whereSql .= ' AND evp.id = :eventId';
             $params[':eventId'] = $eventId;
         }
@@ -258,6 +280,64 @@ class AnalyticsDataLayer
         $output = [];
         foreach ($res as $item) {
             $output[] = EventRaw::fromArray($item);
+        }
+
+        return $output;
+    }
+
+    public function filterEventProcessedDenormalisedBy(
+        array $userIds = [],
+        ?QueryOptions $queryOptions = null,
+    ): array {
+        if (!isset($queryOptions)) {
+            $queryOptions = new QueryOptions();
+        }
+
+        $orderByMapping = [
+            'id' => 'ep.raw_id',
+            'created_at' => 'ep.created_at',
+        ];
+
+        $params = [];
+        $baseSql = 'SELECT ';
+        $fields = [
+            'ep.raw_id AS event_processed_raw_id',
+            'ep.type_id AS event_processed_type_id',
+            'ep.user_hash_id AS event_processed_user_hash_id',
+            'evr.value AS event_processed_referrer',
+            'evl.value AS event_processed_language_iso_code',
+            'evp.value AS event_processed_platform',
+            'evb.value AS event_processed_browser',
+            'evu.value AS event_processed_url',
+            'ep.created_at AS event_processed_created_at',
+
+            'epu.user_id AS event_processed_user_id',
+            'epu.session_id AS event_processed_session_id',
+            'epu.ip AS event_processed_ip',
+        ];
+
+        $joins = ' FROM ' . self::EVENT_PROCESSED_TABLE . ' AS ep';
+        $joins .= ' JOIN ' . self::EVENT_PROCESSED_USER_TABLE . ' AS epu ON ep.raw_id = epu.raw_id';
+        $joins .= ' JOIN ' . self::EVENT_VALUE_REFERRER . ' AS evr ON evr.id = ep.referrer_id';
+        $joins .= ' JOIN ' . self::EVENT_VALUE_LANGUAGE_ISO_CODE . ' AS evl ON evl.id = ep.language_iso_code_id';
+        $joins .= ' JOIN ' . self::EVENT_VALUE_USER_AGENT_PLATFORM . ' AS evp ON evp.id = ep.platform_id';
+        $joins .= ' JOIN ' . self::EVENT_VALUE_USER_AGENT_BROWSER . ' AS evb ON evb.id = ep.browser_id';
+        $joins .= ' JOIN ' . self::EVENT_VALUE_URL . ' AS evu ON evu.id = ep.url_id';
+        $where = ' WHERE 1';
+
+        if ($userIds) {
+            $where .= $this->generateWhereSqlCodeForIds($params, $userIds, 'epu.user_id', 'userId');
+        }
+
+        $orderByAndLimit = $this->generateOrderByAndLimitCode($queryOptions, $orderByMapping);
+
+        $sql = $baseSql . implode(', ', $fields) . $joins . $where . $orderByAndLimit;
+
+        $res = $this->db->fetchAll($sql, $params);
+
+        $output = [];
+        foreach ($res as $item) {
+            $output[] = EventProcessedDenormalised::fromArray($item);
         }
 
         return $output;

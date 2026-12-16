@@ -5,6 +5,7 @@ namespace Amora\Core\Module\Analytics;
 use Amora\App\Module\Analytics\App\AnalyticsProcessorApp;
 use Amora\Core\Core;
 use Amora\Core\Database\MySqlDb;
+use Amora\Core\Module\User\UserCore;
 use Amora\Core\Util\Logger;
 use Amora\Core\Module\Analytics\DataLayer\AnalyticsDataLayer;
 use Amora\Core\Module\Analytics\Service\AnalyticsService;
@@ -51,6 +52,7 @@ class AnalyticsCore extends Core
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Model/EventValue.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Value/EventType.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Model/EventRaw.php';
+                require_once self::getPathRoot() . '/Core/Module/Analytics/Model/EventProcessedDenormalised.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Model/EventProcessed.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Service/AnalyticsService.php';
                 return new AnalyticsService(
@@ -73,6 +75,8 @@ class AnalyticsCore extends Core
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Model/EventValue.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Value/EventType.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/Value/Parameter.php';
+                require_once self::getPathRoot() . '/Core/Module/User/Value/UserRole.php';
+                require_once self::getPathRoot() . '/Core/Module/User/Value/UserJourneyStatus.php';
                 require_once self::getPathRoot() . '/Core/App/LockManager.php';
                 require_once self::getPathRoot() . '/Core/App/App.php';
                 require_once self::getPathRoot() . '/Core/Module/Analytics/App/AnalyticsProcessorApp.php';
@@ -80,6 +84,7 @@ class AnalyticsCore extends Core
                 return new AnalyticsProcessorApp(
                     logger: self::getAnalyticsLogger(),
                     analyticsDataLayer: self::getAnalyticsDataLayer(),
+                    sessionDataLayer: UserCore::getSessionDataLayer(),
                 );
             },
         );

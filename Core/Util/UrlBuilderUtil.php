@@ -23,6 +23,7 @@ readonly class UrlBuilderUtil
     private const string BACKOFFICE_IMAGES = '/backoffice/images';
     private const string BACKOFFICE_MEDIA = '/backoffice/media';
     private const string BACKOFFICE_ANALYTICS = '/backoffice/analytics';
+    private const string BACKOFFICE_ANALYTICS_USER = '/backoffice/analytics/user/%d';
 
     private const string BACKOFFICE_ARTICLES = '/backoffice/articles';
     private const string BACKOFFICE_ARTICLE = '/backoffice/articles/%d';
@@ -217,6 +218,11 @@ readonly class UrlBuilderUtil
         return $baseUrl . ($getParams ? ('?' . implode('&', $getParams)) : '');
     }
 
+    public static function buildBackofficeAnalyticsForUserUrl(Language $language, int $userId): string
+    {
+        return self::buildBaseUrl($language) . sprintf(self::BACKOFFICE_ANALYTICS_USER, $userId);
+    }
+
     public static function buildBackofficeMailsUrl(
         Language $language,
         ?int $userId = null,
@@ -237,9 +243,17 @@ readonly class UrlBuilderUtil
         return $baseUrl . ($getParams ? ('?' . implode('&', $getParams)) : '');
     }
 
-    public static function buildBackofficeUserListUrl(Language $language): string
+    public static function buildBackofficeUserListUrl(Language $language, ?string $lastVisitFrom = null): string
     {
-        return self::buildBaseUrl($language) . self::BACKOFFICE_USER_LIST;
+        $getParams = [];
+
+        $baseUrl = self::buildBaseUrl($language) . self::BACKOFFICE_USER_LIST;
+
+        if ($lastVisitFrom) {
+            $getParams[] = 'lv=' . $lastVisitFrom;
+        }
+
+        return $baseUrl . ($getParams ? ('?' . implode('&', $getParams)) : '');
     }
 
     public static function buildBackofficeUserViewUrl(Language $language, int $userId): string

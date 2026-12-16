@@ -246,6 +246,7 @@
   flex-flow: row nowrap;
   gap: 0.5rem;
   align-items: center;
+  text-align: left;
 }
 
 .nav-dropdown-menu a {

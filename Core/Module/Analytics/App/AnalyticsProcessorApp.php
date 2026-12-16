@@ -14,6 +14,8 @@ use Amora\Core\Module\Analytics\AnalyticsCore;
 use Amora\Core\Module\Analytics\Model\EventValue;
 use Amora\Core\Module\Analytics\Value\EventType;
 use Amora\Core\Module\Analytics\Value\Parameter;
+use Amora\Core\Module\User\Datalayer\SessionDataLayer;
+use Amora\Core\Util\DateUtil;
 use Amora\Core\Util\Logger;
 use Amora\Core\Util\UserAgentParserUtil;
 use Jaybizzle\CrawlerDetect\CrawlerDetect;
@@ -33,6 +35,7 @@ class AnalyticsProcessorApp extends App
     public function __construct(
         Logger $logger,
         private readonly AnalyticsDataLayer $analyticsDataLayer,
+        private readonly SessionDataLayer $sessionDataLayer,
     ) {
         parent::__construct(
             logger: $logger,
@@ -87,6 +90,7 @@ class AnalyticsProcessorApp extends App
             }
 
             $this->deleteProcessed($storedRawIds);
+            $this->deleteOutdatedEvents();
 
             $timeAfter = microtime(true);
             $diffMicroseconds = $timeAfter - $timeBefore;
@@ -117,6 +121,18 @@ class AnalyticsProcessorApp extends App
         );
 
         $this->analyticsDataLayer->storeEventProcessed($eventProcessed);
+
+        if ($eventRaw->id && $eventRaw->sessionId) {
+            $eventSession = $this->sessionDataLayer->getSessionForSessionId($eventRaw->sessionId);
+            if ($eventSession) {
+                $this->analyticsDataLayer->storeEventProcessedUserId(
+                    eventRawId: $eventRaw->id,
+                    userId: $eventSession->user->id,
+                    sessionId: $eventSession->id,
+                    ip: $eventSession->ip ?: null,
+                );
+            }
+        }
 
         if ($eventRaw->searchQuery) {
             $this->analyticsDataLayer->storeSearch(
@@ -322,6 +338,26 @@ class AnalyticsProcessorApp extends App
         if (!$res) {
             $this->log('Error deleting ancient raw events', true);
         }
+    }
+
+    private function deleteOutdatedEvents(): void
+    {
+        $this->log('Deleting outdated raw IDs...');
+
+        $this->analyticsDataLayer->db->execute(
+            '
+                DELETE FROM ' . AnalyticsDataLayer::EVENT_RAW_TABLE . '
+                WHERE user_id IS NULL
+                    AND session_id IS NULL
+                    AND created_at < :createdAt
+                ORDER BY id
+                LIMIT 10000
+            ',
+            [
+                ':createdAt' => DateUtil::convertStringToDateTimeImmutable('-2 months')
+                    ->format(DateUtil::MYSQL_DATETIME_FORMAT),
+            ],
+        );
     }
 
     private function isBot(string $item): bool

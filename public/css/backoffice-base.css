@@ -125,7 +125,7 @@
   width: 100%;
 }
 
-.backoffice-child-outer {
+.block-outer {
   display: flex;
   flex-flow: column nowrap;
   gap: 1rem;
@@ -134,38 +134,29 @@
   padding: 0;
 }
 
-.backoffice-child-outer trix-toolbar {
+.block-outer trix-toolbar {
   background-color: white;
   padding: 0;
 }
 
-.backoffice-child-outer trix-editor {
+.block-outer trix-editor {
   min-height: 150px;
   border: 1px solid var(--color-input-border);
 }
 
-.backoffice-child-header {
-  padding: 1rem 1rem 0.5rem 1rem;
-}
-
-.backoffice-child-header,
-.backoffice-child-header a,
-.backoffice-child-header a:visited,
-.backoffice-child-header a:active,
-.backoffice-child-header a:focus,
-.backoffice-child-header a:hover {
+.block-title,
+.block-title:active,
+.block-title:focus,
+.block-title:visited,
+.block-title:hover {
   color: var(--color-black);
   font-size: 1.2rem;
   font-weight: 700;
   text-transform: uppercase;
 }
 
-.backoffice-child-inner {
+.block-padding {
   padding: 1rem;
-}
-
-.block-title {
-  font-weight: 700;
 }
 
 .dashboard-count {
@@ -178,6 +169,16 @@
   flex-grow: 1;
   border: 1px solid var(--color-black);
   padding: 1rem;
+}
+
+.dashboard-figure .value {
+  font-size: 3rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dashboard-figure .text {
+  text-transform: uppercase;
 }
 
 .dashboard-number,
@@ -318,15 +319,14 @@
   align-items: center;
   flex-flow: row nowrap;
   gap: 0.25rem;
-  padding: 0.1rem 0.4rem;
+  padding: 0.2rem 0.4rem;
   font-size: 0.8rem;
   line-height: 1;
-  border: 1px dashed var(--color-grey-500);
 }
 
 .status-draft,
 .status-draft:hover {
-  background-color: var(--color-grey-200) !important;
+  background-color: var(--color-grey-100) !important;
 }
 
 .status-deleted,
@@ -1816,6 +1816,16 @@
   max-width: 140px;
 }
 
+.line-separator  {
+  background-color: var(--color-black);
+  height: 1px;
+  width: 25%;
+}
+
+.table-analytics .table-row:has(+ .analytics-separator) {
+  border-bottom: none;
+}
+
 @keyframes loaderProgressBar {
   50% {
     background-position: right
@@ -1895,22 +1905,19 @@
     padding: 1rem;
   }
 
-  .backoffice-child-outer {
+  .block-outer {
     width: 40%;
     flex-grow: 1;
     padding: 0;
   }
 
-  .backoffice-child-no-header {
+  .block-border {
+    background-color: white;
     border: 1px solid var(--color-black);
     border-radius: 0.2rem;
   }
 
-  .backoffice-child-header {
-    padding: 1rem 1rem 0.5rem 1rem;
-  }
-
-  .backoffice-child-border {
+  .block-border-grey {
     background-color: white;
     border: 1px solid var(--color-grey-200);
     border-radius: 0.2rem;

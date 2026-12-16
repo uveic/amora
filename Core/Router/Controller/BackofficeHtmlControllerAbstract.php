@@ -193,6 +193,16 @@ readonly abstract class BackofficeHtmlControllerAbstract extends AbstractControl
     ): Response;
 
     /**
+     * Endpoint: /backoffice/analytics/user/{userId}
+     * Method: GET
+     *
+     * @param float $userId
+     * @param Request $request
+     * @return Response
+     */
+    abstract protected function getAnalyticsForUserPage(float $userId, Request $request): Response;
+
+    /**
      * Endpoint: /backoffice/content
      * Method: GET
      *
@@ -904,6 +914,57 @@ readonly abstract class BackofficeHtmlControllerAbstract extends AbstractControl
         }
     }
 
+    private function validateAndCallGetAnalyticsForUserPage(Request $request): Response
+    {
+        $pathParts = $request->pathWithoutLanguage;
+        $pathParams = $this->getPathParams(
+            ['backoffice', 'analytics', 'user', '{userId}'],
+            $pathParts
+        );
+        $errors = [];
+
+        $userId = null;
+        if (!isset($pathParams['userId'])) {
+            $errors[] = [
+                'field' => 'userId',
+                'message' => 'required'
+            ];
+        } else {
+            if (!is_numeric($pathParams['userId'])) {
+                $errors[] = [
+                    'field' => 'userId',
+                    'message' => 'must be an number'
+                ];
+            } else {
+                $userId = (int)$pathParams['userId'];
+            }
+        }
+
+        if ($errors) {
+            return Response::createBadRequestResponse(
+                [
+                    'success' => false,
+                    'errorMessage' => 'INVALID_PARAMETERS',
+                    'errorInfo' => $errors
+                ]
+            );
+        }
+
+        try {
+            return $this->getAnalyticsForUserPage(
+                $userId,
+                $request
+            );
+        } catch (Throwable $t) {
+            Core::getDefaultLogger()->logError(
+                'Unexpected error in BackofficeHtmlControllerAbstract - Method: getAnalyticsForUserPage()' .
+                ' Error: ' . $t->getMessage() .
+                ' Trace: ' . $t->getTraceAsString()
+            );
+            return Response::createErrorResponse();
+        }
+    }
+
     private function validateAndCallGetBackofficeContentList(Request $request): Response
     {
         $errors = [];
@@ -1321,6 +1382,16 @@ readonly abstract class BackofficeHtmlControllerAbstract extends AbstractControl
             )
         ) {
             return $this->validateAndCallGetAnalyticsPage($request);
+        }
+
+        if ($method === 'GET' &&
+            $pathParams = $this->pathParamsMatcher(
+                ['backoffice', 'analytics', 'user', '{userId}'],
+                $pathParts,
+                ['fixed', 'fixed', 'fixed', 'string']
+            )
+        ) {
+            return $this->validateAndCallGetAnalyticsForUserPage($request);
         }
 
         if ($method === 'GET' &&

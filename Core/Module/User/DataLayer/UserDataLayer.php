@@ -16,6 +16,7 @@ use Amora\Core\Module\User\Model\UserVerification;
 use Amora\Core\Module\User\Value\UserJourneyStatus;
 use Amora\Core\Module\User\Value\VerificationType;
 use Amora\Core\Util\DateUtil;
+use DateTimeImmutable;
 
 class UserDataLayer
 {
@@ -46,6 +47,7 @@ class UserDataLayer
         ?string $identifier = null,
         array $statusIds = [],
         array $roleIds = [],
+        ?DateTimeImmutable $sessionLastVisitedAtFrom = null,
         bool $groupById = false,
         ?QueryOptions $queryOptions = null,
     ): array {
@@ -106,6 +108,17 @@ class UserDataLayer
 
         if ($roleIds) {
             $where .= $this->generateWhereSqlCodeForIds($params, $roleIds, 'u.role_id', 'userRoleId');
+        }
+
+        if ($sessionLastVisitedAtFrom) {
+            $where .= ' AND u.id IN (
+                SELECT user_id
+                FROM ' . SessionDataLayer::SESSION_TABLE_NAME . '
+                WHERE `last_visited_at` > :sessionLastVisitedAtFrom
+                    AND `forced_expiration_at` IS NULL
+                    AND `valid_until` > NOW()
+            )';
+            $params[':sessionLastVisitedAtFrom'] = $sessionLastVisitedAtFrom->format(DateUtil::MYSQL_DATETIME_FORMAT);
         }
 
         $orderByAndLimit = $this->generateOrderByAndLimitCode($queryOptions, $orderByMapping);

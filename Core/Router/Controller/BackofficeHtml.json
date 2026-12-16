@@ -342,6 +342,27 @@
         }
       }
     },
+    "/backoffice/analytics/user/{userId}": {
+      "get": {
+        "operationId": "getAnalyticsForUserPage",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "number"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page successfully generated",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
     "/backoffice/content": {
       "get": {
         "operationId": "getBackofficeContentList",

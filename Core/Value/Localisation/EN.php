@@ -93,8 +93,10 @@ return [
     'formUserLastVisit' => 'Last Visit',
     'formUserActiveSessions' => 'Active Sessions',
     'formUserExpiredSessions' => 'Total Expired Sessions',
+    'formUserActiveUsers' => 'Active Users',
     'formUserSendEmailAgain' => 'Send Email Again',
     'formUserViewSentEmails' => 'View emails sent to this user',
+    'formUserViewAnalyticsEvents' => 'View pages visited by this user',
     'errorUserNotEnabled' => 'User is not enabled.',
 
     'dashboardGoTo' => 'Content',

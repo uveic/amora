@@ -25,8 +25,8 @@ $defaultLanguage = $responseData->user?->language ?? $responseData->request->ses
     <form action="#" method="post" id="form-user-creation">
       <input id="userId" class="input" name="userId" type="hidden" value="<?=$responseData->user?->id?>">
       <div class="backoffice-wrapper">
-        <div class="backoffice-child-outer">
-          <div class="backoffice-child-inner backoffice-child-no-header">
+        <div class="block-outer">
+          <div class="block-padding block-border">
             <div class="field">
               <label for="name" class="label"><?=$responseData->getLocalValue('globalName')?></label>
               <div class="control">
@@ -55,8 +55,8 @@ $defaultLanguage = $responseData->user?->language ?? $responseData->request->ses
           </div>
         </div>
 
-        <div class="backoffice-child-outer">
-          <div class="backoffice-child-inner backoffice-child-no-header">
+        <div class="block-outer">
+          <div class="block-padding block-border">
             <div class="field">
               <label for="bio" class="label"><?=$responseData->getLocalValue('globalBio')?></label>
               <div class="control">

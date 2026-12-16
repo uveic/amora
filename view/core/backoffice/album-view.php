@@ -50,8 +50,8 @@ $localisationUtil = Core::getLocalisationUtil($responseData->siteLanguage);
       </div>
     </div>
     <div class="backoffice-wrapper">
-      <div class="backoffice-child-outer">
-        <div class="backoffice-child-inner">
+      <div class="block-outer">
+        <div class="block-padding">
           <div class="card-info-item">
             <span class="title"><?=$responseData->getLocalValue('globalStatus')?>:</span>
             <div class="value">
@@ -72,8 +72,8 @@ $localisationUtil = Core::getLocalisationUtil($responseData->siteLanguage);
           </div>
         </div>
       </div>
-      <div class="backoffice-child-outer">
-        <div class="backoffice-child-inner">
+      <div class="block-outer">
+        <div class="block-padding">
 <?php if ($album->contentHtml) { ?>
           <div class="card-info-item">
             <span class="title"><?=$responseData->getLocalValue('globalContent')?>:</span>
@@ -92,7 +92,7 @@ $localisationUtil = Core::getLocalisationUtil($responseData->siteLanguage);
           </div>
         </div>
       </div>
-      <div class="backoffice-child-outer">
+      <div class="block-outer">
         <div class="collections-wrapper">
 <?php
     /** @var Collection $collection */

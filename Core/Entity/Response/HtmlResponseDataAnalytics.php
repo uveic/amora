@@ -5,6 +5,7 @@ namespace Amora\Core\Entity\Response;
 use Amora\App\Module\Analytics\Entity\ReportViewCount;
 use Amora\Core\Entity\Request;
 use Amora\Core\Module\Analytics\Model\EventValue;
+use Amora\Core\Module\User\Model\User;
 
 class HtmlResponseDataAnalytics extends HtmlResponseDataAbstract
 {
@@ -23,6 +24,8 @@ class HtmlResponseDataAnalytics extends HtmlResponseDataAbstract
         public readonly array $devices = [],
         public readonly array $browsers = [],
         public readonly array $languages = [],
+        public readonly ?User $user = null,
+        public readonly array $events = [],
     ) {
         parent::__construct(
             request: $request,

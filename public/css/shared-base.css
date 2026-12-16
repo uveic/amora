@@ -676,6 +676,14 @@ form .page-content-before {
   justify-content: center;
 }
 
+.flex-space {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
 .field {
   display: flex;
   justify-content: space-between;
@@ -824,6 +832,47 @@ textarea {
 
 .button-light:hover {
   border: 1px solid var(--color-grey-400);
+}
+
+.button-action,
+.button-action:active,
+.button-action:focus,
+.button-action:visited,
+.button-action:hover {
+  background-color: var(--color-black);
+  border: 1px solid var(--color-black);
+  color: var(--color-white);
+  padding: 0.5rem 0.75rem;
+  line-height: 1;
+  text-wrap: nowrap;
+}
+
+.button-action:hover {
+  outline: 1px solid var(--color-black);
+}
+
+.button-border,
+.button-border:focus,
+.button-border:visited,
+.button-border:hover,
+.button-border:active {
+  background-color: transparent;
+  border: 1px solid var(--color-black);
+  color: var(--color-black);
+  padding: 0.5rem 0.75rem;
+  line-height: 1;
+  text-wrap: nowrap;
+}
+
+.button-border:hover {
+  background-color: var(--color-black);
+  color: var(--color-white);
+  outline: 1px solid var(--color-black);
+}
+
+.button-border svg,
+.button-action svg {
+  width: 18px;
 }
 
 button.is-link,
@@ -979,6 +1028,7 @@ button.is-link,
 .gap-1 { gap: 1rem !important; }
 .gap-15 { gap: 1.5rem !important; }
 .gap-2 { gap: 2rem !important; }
+.gap-3 { gap: 3rem !important; }
 .gap-vertical-05 {row-gap: 0.5rem !important; }
 .bg-color-dark {background-color: var(--color-black);}
 .no-border {border: none !important;}
@@ -1001,6 +1051,7 @@ button.is-link,
 .min-width-110 {min-width: 110px !important;}
 .min-width-175 {min-width: 175px !important;}
 .border-bottom {border-bottom: 1px solid var(--color-grey-200);}
+.border-bottom-black {border-bottom: 1px solid var(--color-black);}
 .border-top {border-top: 1px solid var(--color-grey-200);}
 .position-relative {position: relative !important;}
 .space-between { justify-content: space-between !important; }
@@ -1008,6 +1059,9 @@ button.is-link,
 .cursor-pointer { cursor: pointer; }
 .rotate-180 {rotate: 180deg;}
 .inline-block {display: inline-block !important;}
+.font-weight-300 {font-weight: 300;}
+.colour-black {color: var(--color-black) !important;}
+.colour-white {color: var(--color-white) !important;}
 
 .null {display: none !important;}
 .hidden {visibility: hidden;}
@@ -1033,16 +1087,6 @@ svg,
   flex-shrink: 0;
   flex-grow: 0;
   line-height: 1;
-}
-
-.a-svg svg {
-  fill: var(--color-link);
-  stroke: var(--color-link);
-}
-
-.a-svg:hover svg {
-  fill: var(--color-link-hover);
-  stroke: var(--color-link-hover);
 }
 
 .loader-container {
