@@ -23,6 +23,18 @@ try {
 $logger = AnalyticsCore::getDefaultLogger();
 $analyticsDataLayer = AnalyticsCore::getAnalyticsDataLayer();
 
+$analyticsDatabaseName = $analyticsDataLayer->db->fetchColumn('SELECT DATABASE();');
+if (!$analyticsDatabaseName) {
+    $logger->logError('Analytics database name not found. Aborting...');
+    exit;
+}
+
+$coreDatabaseName = str_replace('_analytics', '_core', $analyticsDatabaseName);
+if (!$coreDatabaseName) {
+    $logger->logError('Core database name not found. Aborting...');
+    exit;
+}
+
 $eventsRaw = $analyticsDataLayer->db->fetchAll(
     '
         SELECT
@@ -30,9 +42,9 @@ $eventsRaw = $analyticsDataLayer->db->fetchAll(
             er.user_id,
             s.id AS session_id,
             er.ip
-        FROM moura_analytics.event_raw AS er
-            INNER JOIN moura_core.core_session AS s ON s.sid = er.session_id
-            INNER JOIN moura_analytics.event_processed AS ep ON ep.raw_id = er.id
+        FROM ' . $analyticsDatabaseName . '.event_raw AS er
+            INNER JOIN ' . $coreDatabaseName . '.core_session AS s ON s.sid = er.session_id
+            INNER JOIN ' . $analyticsDatabaseName . '.event_processed AS ep ON ep.raw_id = er.id
         WHERE er.user_id IS NOT NULL
         ORDER BY er.id ASC
         LIMIT 25000
