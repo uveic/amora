@@ -21,7 +21,6 @@ $count = 0;
   <div id="feedback" class="feedback null"></div>
   <main>
     <div class="page-header">
-      <span class="back-js cursor-pointer"><?=CoreIcons::CARET_LEFT?></span>
       <a href="<?=UrlBuilderUtil::buildBackofficeImageListUrl($responseData->siteLanguage)?>" class="icon-one-line width-10-grow">
         <?=CoreIcons::IMAGE?>
         <span class="ellipsis"><?=$responseData->getLocalValue('navAdminImages')?></span>

@@ -16,8 +16,10 @@ $displayLoadMore = count($responseData->media) >= 50;
   <div id="feedback" class="feedback null"></div>
   <main>
     <div class="page-header">
-      <span class="back-js cursor-pointer"><?=CoreIcons::CARET_LEFT?></span>
-      <span class="icon-one-line width-10-grow"><?=CoreIcons::FILES?><span class="ellipsis"><?=$responseData->getLocalValue('navAdminMedia')?></span></span>
+      <span class="icon-one-line width-10-grow">
+        <?=CoreIcons::FILES?>
+        <span class="ellipsis"><?=$responseData->getLocalValue('navAdminMedia')?></span>
+      </span>
       <div class="links">
         <input class="null" type="file" id="media" name="media" multiple="" accept="*">
         <label for="media" class="cursor-pointer"><?=CoreIcons::ADD?></label>

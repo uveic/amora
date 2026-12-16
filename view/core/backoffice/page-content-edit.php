@@ -57,7 +57,6 @@ $this->insert('../shared/modal-select-image', ['responseData' => $responseData])
   <div class="loading-modal null"><div class="loader"></div></div>
   <div id="feedback" class="feedback null"></div>
   <div class="page-header">
-    <span class="back-js cursor-pointer"><?=CoreIcons::CARET_LEFT?></span>
     <span class="icon-one-line width-10-grow"><?=CoreIcons::ARTICLE?><span class="ellipsis"><?=$title?></span></span>
     <div class="links">
       <a href="<?=$publicLink?>"><?=CoreIcons::ARROW_SQUARE_OUT?></a>

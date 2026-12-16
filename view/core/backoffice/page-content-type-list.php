@@ -13,7 +13,6 @@ $this->layout('base', ['responseData' => $responseData]);
     <main>
       <div id="feedback" class="feedback null"></div>
       <div class="page-header">
-        <span class="back-js cursor-pointer"><?=CoreIcons::CARET_LEFT?></span>
         <span class="icon-one-line width-10-grow"><?=CoreIcons::ARTICLE?><span class="ellipsis"><?=$responseData->getLocalValue('pageContentEditTitle')?></span></span>
         <div class="links"></div>
       </div>

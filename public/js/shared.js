@@ -162,13 +162,6 @@ window.addEventListener('DOMContentLoaded', () => {
     a.addEventListener('click', e => Util.handleCopyLink(e, a.href));
   });
 
-  document.querySelectorAll('.back-js').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      window.history.back();
-    });
-  });
-
   document.querySelectorAll('.event-log-js').forEach(el => {
     el.addEventListener('click', () => {
       const identifier = el.dataset.identifier;

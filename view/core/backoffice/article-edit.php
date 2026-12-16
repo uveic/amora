@@ -16,7 +16,6 @@ $this->insert('../../core/shared/modal-select-image', ['responseData' => $respon
 <main>
   <div id="feedback" class="feedback null"></div>
   <div class="page-header">
-    <span class="back-js cursor-pointer"><?=CoreIcons::CARET_LEFT?></span>
     <span class="icon-one-line width-10-grow"><?=CoreIcons::ARTICLE?>
       <span class="ellipsis"><?=$article ? $responseData->getLocalValue('globalEdit') . ': ' . $article?->title : 'New Article'?></span>
     </span>

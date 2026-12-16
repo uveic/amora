@@ -39,7 +39,6 @@ $title = $responseData->getLocalValue('pageContentEditTitle' . $responseData->pa
   <main>
 <?php $this->insert('partials/content-type/filter', ['responseData' => $responseData]) ?>
     <div class="page-header">
-      <span class="back-js cursor-pointer"><?=CoreIcons::CARET_LEFT?></span>
       <span class="icon-one-line width-10-grow"><?=CoreIcons::ARTICLE?><span class="ellipsis"><?=$title?></span></span>
       <div class="links">
         <a href="<?=AppPageContentType::buildRedirectUrl(type: $responseData->pageContentType, language: $responseData->siteLanguage)?>"><?=CoreIcons::ARROW_SQUARE_OUT?></a>
